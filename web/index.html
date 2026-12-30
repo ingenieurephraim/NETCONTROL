@@ -45,6 +45,12 @@
     <section class="panel agent-dashboard" id="local-agents" aria-labelledby="agents-title">
       <div class="panel-head agent-dashboard-head"><div><h3 id="agents-title" data-i18n="agentsTitle">Supervision des agents locaux</h3><p data-i18n="agentsSubtitle">État des connexions, fraîcheur des signaux et appareils découverts</p></div><button class="secondary-btn" id="agents-refresh" type="button" data-i18n="agentsRefresh">Actualiser</button></div>
       <div id="agents-feedback" class="notification-feedback" role="status" aria-live="polite" data-i18n="agentsConnectHint">Connectez-vous avec un compte administrateur pour charger les agents.</div>
+      <form id="agent-create-form" class="agent-toolbar" style="align-items:end;gap:12px;flex-wrap:wrap">
+        <label><span>Nom de l’agent</span><input id="agent-create-name" type="text" minlength="2" maxlength="80" required placeholder="PC principal"></label>
+        <label><span>Nom du site</span><input id="agent-create-site" type="text" minlength="2" maxlength="80" value="Site principal" required></label>
+        <button class="secondary-btn" type="submit">Créer un agent Windows</button>
+      </form>
+      <div id="agent-create-result" class="agent-footnote" role="status" aria-live="polite"></div>
       <div class="agent-kpis">
         <article><span data-i18n="agentsTotal">AGENTS ENREGISTRÉS</span><b id="agents-total">—</b></article>
         <article><span data-i18n="agentsOnline">EN LIGNE</span><b class="agent-good" id="agents-online">—</b></article>
