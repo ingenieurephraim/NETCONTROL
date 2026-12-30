@@ -1095,3 +1095,14 @@ Les administrateurs peuvent consulter `GET /admin/agents/{agent_id}/diagnostics`
 ## Vue consolidée des agents locaux (V1.25.0)
 
 `GET /admin/agents/overview` fournit aux rôles `owner` et `admin` une synthèse tenant-scoped des agents locaux : répartition par état, nombre d'appareils découverts, alertes ouvertes, version de l'agent, séquence et ancienneté du dernier heartbeat. La réponse ne contient ni secret ni hash d'authentification. Cette API est en lecture seule et n'introduit aucune exécution de commande distante.
+
+
+## Découverte locale Windows (V1.47.0)
+
+L'agent de découverte locale prend désormais en charge Windows 10 et Windows Server via la table de voisinage intégrée `arp -a`. La commande reste identique à Linux :
+
+```powershell
+python -m netcontrol_host.agent_discovery
+```
+
+Configurer au préalable `NETCONTROL_API_URL` (HTTPS), `NETCONTROL_AGENT_ID` et `NETCONTROL_AGENT_SECRET` dans l'environnement du processus. Sous Windows, la collecte lit uniquement le cache ARP local, normalise les adresses MAC et ignore les entrées broadcast/multicast. Elle ne lance aucun ping, scan de sous-réseau, scan de ports ni commande de configuration du routeur. Le cache ARP peut être incomplet : seuls les voisins récemment résolus par Windows sont rapportés.
