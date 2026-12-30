@@ -138,3 +138,53 @@ def test_zte_f670l_access_assessment_rejects_url_as_gateway():
     assert result["gateway"] is None
     assert result["checks"][0]["ok"] is False
     assert result["admin_interface_state"] == "reachable"
+
+
+
+def test_canalbox_portal_assessment_records_only_observed_ui_capabilities():
+    from netcontrol_mikrotik.onboarding import assess_canalbox_portal_capabilities
+
+    result = assess_canalbox_portal_capabilities(
+        portal_access_confirmed=True,
+        wifi_24_settings_visible=True,
+        wifi_5_settings_visible=True,
+        dhcp_pool_visible=True,
+        dhcp_static_reservation_visible=True,
+    )
+    assert result["provider"] == "CanalBox"
+    assert result["assessment_only"] is True
+    assert result["portal_ui_observed"]["wifi_24_settings"] is True
+    assert result["portal_ui_observed"]["wifi_5_settings"] is True
+    assert result["portal_ui_observed"]["dhcp_static_reservation_form"] is True
+    assert result["capabilities"]["portal_dhcp_static_reservation"] is True
+    assert result["capabilities"]["discover_connected_devices"] is False
+    assert result["capabilities"]["block_device"] is False
+    assert result["capabilities"]["per_device_bandwidth_limit"] is False
+    assert result["capabilities"]["programmatic_portal_control"] is False
+    assert result["network_contacted"] is False
+    assert result["portal_login_attempted"] is False
+    assert result["credentials_requested"] is False
+    assert result["configuration_changed"] is False
+    assert result["ready_for_programmatic_integration"] is False
+
+
+def test_canalbox_api_requires_both_official_documentation_and_authorization():
+    from netcontrol_mikrotik.onboarding import assess_canalbox_portal_capabilities
+
+    documented_only = assess_canalbox_portal_capabilities(
+        official_api_documented=True,
+        operator_authorized_api_access=False,
+    )
+    authorized_only = assess_canalbox_portal_capabilities(
+        official_api_documented=False,
+        operator_authorized_api_access=True,
+    )
+    ready = assess_canalbox_portal_capabilities(
+        official_api_documented=True,
+        operator_authorized_api_access=True,
+    )
+    assert not documented_only["ready_for_programmatic_integration"]
+    assert not authorized_only["ready_for_programmatic_integration"]
+    assert ready["ready_for_programmatic_integration"] is True
+    assert ready["capabilities"]["programmatic_portal_control"] is True
+    assert ready["undocumented_api_used"] is False
