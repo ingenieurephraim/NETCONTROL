@@ -119,7 +119,7 @@ $('login-submit').addEventListener('click',async()=>{
   const btn=$('login-submit'),result=$('login-result');btn.disabled=true;result.className='';result.textContent='Connexion en cours…';
   try{if(!state.api)throw Error('Configurez d’abord l’URL de l’API.');
     const email=$('login-email').value.trim();const password=$('login-password').value;if(!email||!password)throw Error('Saisissez votre adresse e-mail et votre mot de passe.');
-    const response=await fetch(`${state.api.replace(/\/$/,'')}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email,password})});
+    const controller=new AbortController();const loginTimeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch(`${state.api.replace(/\/$/,'')}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email,password}),signal:controller.signal})}catch(err){if(err.name==='AbortError')throw Error('Délai de connexion dépassé (20 s). Vérifiez que l’API est disponible.');throw err}finally{clearTimeout(loginTimeout)}
     const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{throw Error(`Réponse serveur illisible (HTTP ${response.status}). Vérifiez l’URL de l’API.`)}
     if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:`Connexion refusée (HTTP ${response.status}).`);
     if(typeof data.access_token!=='string'||!data.access_token||!data.user||typeof data.user.email!=='string')throw Error('Réponse de connexion incomplète : jeton ou profil utilisateur absent.');
