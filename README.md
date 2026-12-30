@@ -1,3 +1,9 @@
+## Version actuelle : V1.45.0 — diagnostic conservateur du portail CanalBox
+
+La V1.45.0 ajoute `assess_canalbox_portal_capabilities`, une évaluation sans effet de bord des fonctions du portail CanalBox explicitement observées par un administrateur. Elle peut consigner la visibilité des réglages Wi-Fi 2,4/5 GHz, de la plage DHCP et du formulaire de réservation DHCP fixe IP/MAC. Ces observations décrivent uniquement les fonctions visibles dans le portail client ; elles ne prouvent pas l'existence d'une API exploitable par NETCONTROL.
+
+L'évaluation garde désactivées la découverte des appareils connectés, le blocage, la limitation de débit par appareil et la gestion Hotspot. Le pilotage programmatique ne devient disponible que si une API officielle documentée **et** une autorisation d'accès opérateur sont toutes deux confirmées. Le module ne se connecte pas au compte CanalBox, ne collecte aucun identifiant, n'appelle aucun endpoint non documenté et ne modifie aucune configuration. En attendant une documentation officielle, les réglages observés restent des opérations manuelles dans le portail.
+
 ## Version actuelle : V1.44.0 — fraîcheur des mesures de trafic
 
 La V1.44.0 expose l'heure du dernier échantillon de compteurs, son âge en secondes et un état de fraîcheur (`fresh`, `stale`, `unavailable`). Un relevé est considéré récent pendant 5 minutes ; au-delà, l'interface avertit que les valeurs peuvent être périmées. Cette indication ne crée pas de trafic et ne transforme pas la découverte ARP/voisins en mesure de consommation.
