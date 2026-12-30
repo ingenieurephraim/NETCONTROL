@@ -1,3 +1,11 @@
+# NETCONTROL V1.46.0 — commande de découverte LAN de l'agent local
+
+- Ajout de `python -m netcontrol_host.agent_discovery` pour lire le cache voisin local et transmettre les appareils connus à NETCONTROL.
+- Configuration via variables d'environnement ; HTTPS obligatoire ; aucun secret n'est affiché.
+- Fonctionnement strictement passif : aucun scan, ping, scan de ports, accès à l'interface ZTE ou changement de configuration.
+- Documentation précisant que la commande doit être exécutée sur une machine Linux connectée au LAN ; Render Cloud ne peut pas observer directement le réseau local.
+- Tests ciblés ajoutés pour la validation de configuration et le comportement CLI.
+
 # NETCONTROL V1.44.0 — fraîcheur des mesures de trafic
 
 - L'API de consommation par appareil renvoie l'heure et l'âge du dernier échantillon.
