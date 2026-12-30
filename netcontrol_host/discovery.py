@@ -1,4 +1,4 @@
-"""Read-only discovery of neighbors already known by the Linux kernel.
+"""Read-only discovery of neighbors already known by the local operating system.
 
 No subnet probing, port scanning, packet injection, or configuration changes.
 """
@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 # Small offline OUI hints only; unknown prefixes remain explicitly unknown.
@@ -80,12 +81,61 @@ def parse_ip_neigh_json(content: str) -> list[dict]:
     return sorted(devices.values(), key=lambda item: (item["ip_address"], item["mac_address"]))
 
 
-def discover_neighbors(arp_path: str = "/proc/net/arp", *, prefer_ip_command: bool = True) -> list[dict]:
-    """Read cached Linux neighbors; never probes the network or changes device state.
 
-    When the standard `ip` utility is installed, its JSON neighbor table provides
+def parse_windows_arp(content: str) -> list[dict]:
+    """Parse the localized-independent rows of Windows `arp -a` output."""
+    devices: dict[tuple[str, str], dict] = {}
+    interface = "unknown"
+    for line in content.splitlines():
+        header = re.search(r"Interface\s*:\s*([0-9.]+)", line, re.IGNORECASE)
+        if header:
+            try:
+                interface = str(ipaddress.ip_address(header.group(1)))
+            except ValueError:
+                interface = "unknown"
+            continue
+        fields = line.split()
+        if len(fields) < 3:
+            continue
+        try:
+            address = ipaddress.ip_address(fields[0])
+        except ValueError:
+            continue
+        mac_raw = fields[1].replace("-", ":")
+        if not _MAC.fullmatch(mac_raw):
+            continue
+        mac = mac_raw.lower()
+        if mac == "ff:ff:ff:ff:ff:ff" or address.is_multicast or address.is_unspecified:
+            continue
+        if mac == "00:00:00:00:00:00":
+            continue
+        key = (str(address), mac)
+        devices[key] = {
+            "ip_address": str(address),
+            "mac_address": mac,
+            "interface": interface[:32],
+            "source": "windows_arp_table",
+        }
+    return sorted(devices.values(), key=lambda item: (item["ip_address"], item["mac_address"]))
+
+
+def discover_neighbors(arp_path: str = "/proc/net/arp", *, prefer_ip_command: bool = True) -> list[dict]:
+    """Read cached OS neighbors; never probes the network or changes device state.
+
+    On Windows, parse the built-in `arp -a` cache. On Linux, when `ip` is installed, its JSON neighbor table provides
     IPv4 and IPv6 entries. The proc ARP table is retained as a compatibility fallback.
     """
+    if sys.platform == "win32":
+        try:
+            result = subprocess.run(
+                ["arp", "-a"], capture_output=True, text=True, errors="replace",
+                timeout=3, check=False, shell=False,
+            )
+            if result.returncode == 0:
+                return parse_windows_arp(result.stdout)
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        return []
     if prefer_ip_command and shutil.which("ip"):
         try:
             result = subprocess.run(
