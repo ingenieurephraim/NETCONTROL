@@ -1063,6 +1063,10 @@ def _record_login_failure(email: str, ip_address: str, *, tenant_id: str | None 
             window=window, lock_seconds=lock_seconds, pair_max=pair_max, ip_max=ip_max)
     with _db() as db:
         db.execute("BEGIN IMMEDIATE")
+        # Expired buckets no longer affect authentication. Prune them during
+        # failed-login writes so random email/IP pairs cannot grow this table forever.
+        retention_seconds = max(window, lock_seconds) * 4
+        db.execute("DELETE FROM auth_login_limits WHERE updated_at < ?", (now - retention_seconds,))
         locked_until = 0
         for key, maximum in ((pair_key, pair_max), (ip_key, ip_max)):
             row = db.execute("SELECT failures,window_started_at,locked_until FROM auth_login_limits WHERE bucket_key=?", (key,)).fetchone()
