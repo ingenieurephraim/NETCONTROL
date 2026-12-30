@@ -45,6 +45,6 @@ class AgentClient:
         return self.report_diagnostics(collect_host_diagnostics())
 
     def discover_local_network(self) -> dict:
-        """Read the local Linux ARP cache and report known neighbors."""
+        """Read the local OS neighbor cache and report known neighbors (Windows/Linux)."""
         from netcontrol_host.discovery import discover_neighbors
         return self.discover_and_report(discover_neighbors())
