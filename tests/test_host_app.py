@@ -101,6 +101,8 @@ def test_web_contains_login_and_tenant_user_admin_controls():
     js = (root / "web" / "app.js").read_text()
     assert 'id="login-submit"' in html
     assert 'id="login-password-toggle"' in html
+    assert 'id="logout"' in html
+    assert "removeItem('nc_token')" in js and "$('logout').hidden=!state.token" in js
     assert "login-password-toggle" in js and "field.type=visible?'text':'password'" in js
     assert 'id="user-create-form"' in html
     assert "'/admin/users'" in js or '"/admin/users"' in js
