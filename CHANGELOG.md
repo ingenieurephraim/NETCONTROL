@@ -1,3 +1,11 @@
+# NETCONTROL V1.47.0 — découverte locale Windows
+
+- Ajout du parsing de la table ARP Windows `arp -a`, y compris les sorties localisées en français.
+- L'agent de découverte sélectionne automatiquement le collecteur Windows ou Linux selon le système d'exploitation.
+- Normalisation des adresses MAC et filtrage des entrées broadcast/multicast.
+- Ajout de tests unitaires pour le parsing et l'exécution de la commande Windows fixe en lecture seule.
+- La découverte reste limitée au cache local ; elle ne garantit pas l'inventaire complet des appareils connectés.
+
 # NETCONTROL V1.46.0 — commande de découverte LAN de l'agent local
 
 - Ajout de `python -m netcontrol_host.agent_discovery` pour lire le cache voisin local et transmettre les appareils connus à NETCONTROL.
