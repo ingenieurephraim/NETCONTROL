@@ -116,6 +116,7 @@ $('user-create-form').addEventListener('submit',async e=>{
   }catch(err){$('users-feedback').textContent=`Création impossible : ${err.message}`;$('users-feedback').className='device-feedback error'}finally{btn.disabled=false}
 });
 $('user-rows').addEventListener('click',async e=>{const b=e.target.closest('[data-user-toggle]');if(!b)return;b.disabled=true;try{await actionRequest(`/admin/users/${encodeURIComponent(b.dataset.userToggle)}/status`,'PATCH',{active:b.dataset.active!=='1'});await loadUsers()}catch(err){$('users-feedback').textContent=err.message;$('users-feedback').className='device-feedback error'}finally{b.disabled=false}});
+$('login-password-toggle').addEventListener('click',()=>{const field=$('login-password'),toggle=$('login-password-toggle');const visible=field.type==='password';field.type=visible?'text':'password';toggle.textContent=visible?'Masquer':'Afficher';toggle.setAttribute('aria-pressed',String(visible));});
 $('login-submit').addEventListener('click',async()=>{
   const btn=$('login-submit'),result=$('login-result');btn.disabled=true;result.className='';result.textContent='Connexion en cours…';
   try{if(!state.api)throw Error('Configurez d’abord l’URL de l’API.');
