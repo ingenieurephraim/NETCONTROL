@@ -118,8 +118,11 @@ $('user-rows').addEventListener('click',async e=>{const b=e.target.closest('[dat
 $('login-submit').addEventListener('click',async()=>{
   const btn=$('login-submit'),result=$('login-result');btn.disabled=true;result.className='';result.textContent='Connexion en cours…';
   try{if(!state.api)throw Error('Configurez d’abord l’URL de l’API.');
-    const response=await fetch(`${state.api.replace(/\/$/,'')}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email:$('login-email').value.trim(),password:$('login-password').value})});
-    const data=await response.json();if(!response.ok)throw Error(data.detail||`HTTP ${response.status}`);
+    const email=$('login-email').value.trim();const password=$('login-password').value;if(!email||!password)throw Error('Saisissez votre adresse e-mail et votre mot de passe.');
+    const response=await fetch(`${state.api.replace(/\/$/,'')}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email,password})});
+    const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{throw Error(`Réponse serveur illisible (HTTP ${response.status}). Vérifiez l’URL de l’API.`)}
+    if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:`Connexion refusée (HTTP ${response.status}).`);
+    if(typeof data.access_token!=='string'||!data.access_token||!data.user||typeof data.user.email!=='string')throw Error('Réponse de connexion incomplète : jeton ou profil utilisateur absent.');
     state.token=data.access_token;sessionStorage.setItem('nc_token',state.token);$('api-token').value=state.token;
     result.className='success';result.textContent=`Connecté : ${data.user.email} (${data.user.role}).`;
     await load();await loadUsers();$('login-password').value='';
