@@ -1,3 +1,18 @@
+## NETCONTROL V1.46.0 — commande de découverte LAN de l'agent local
+
+Pour transmettre les voisins déjà connus du système local vers NETCONTROL, l'agent fournit maintenant une commande exécutable sur une machine Linux du même réseau que les équipements :
+
+```bash
+export NETCONTROL_API_URL="https://netcontrol-c20x.onrender.com"
+export NETCONTROL_AGENT_ID="<identifiant-agent>"
+export NETCONTROL_AGENT_SECRET="<secret-agent>"
+python -m netcontrol_host.agent_discovery
+```
+
+Le secret doit être conservé dans l'environnement sécurisé de la machine locale, jamais dans Git, une capture d'écran ou un message. L'agent doit être créé depuis NETCONTROL par un administrateur ; le secret n'est communiqué qu'à sa création. La commande exige HTTPS et n'affiche jamais le secret.
+
+Cette commande lit uniquement le cache voisin ARP/IPv6 du système local, puis transmet les entrées valides à l'API. Elle ne balaie pas le réseau, ne sonde aucun port, ne se connecte pas à l'interface ZTE et ne change aucune configuration. Elle doit être exécutée depuis un ordinateur ou mini-PC Linux connecté au LAN du ZTE ; un service NETCONTROL hébergé dans le Cloud ne peut pas lire directement le cache réseau de ce domicile/site. La liste obtenue peut être incomplète et dépend des appareils récemment connus par le système.
+
 ## Version actuelle : V1.45.0 — diagnostic conservateur du portail CanalBox
 
 La V1.45.0 ajoute `assess_canalbox_portal_capabilities`, une évaluation sans effet de bord des fonctions du portail CanalBox explicitement observées par un administrateur. Elle peut consigner la visibilité des réglages Wi-Fi 2,4/5 GHz, de la plage DHCP et du formulaire de réservation DHCP fixe IP/MAC. Ces observations décrivent uniquement les fonctions visibles dans le portail client ; elles ne prouvent pas l'existence d'une API exploitable par NETCONTROL.
