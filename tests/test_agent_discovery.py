@@ -199,3 +199,41 @@ def test_discovery_command_is_fixed_read_only_and_falls_back_to_proc(monkeypatch
     monkeypatch.setattr(discovery.subprocess, "run", failed_run)
     rows = discovery.discover_neighbors(str(arp))
     assert len(rows) == 1 and rows[0]["ip_address"] == "192.0.2.20"
+
+
+def test_windows_arp_parser_reads_french_windows_output_and_filters_broadcast():
+    from netcontrol_host.discovery import parse_windows_arp
+    sample = """Interface : 192.168.1.71 --- 0xa
+      Adresse Internet      Adresse physique      Type
+      192.168.1.64          de-d1-b8-45-7f-3a     dynamique
+      192.168.1.70          ca-31-c9-c0-23-c2     dynamique
+      192.168.1.254         38-91-48-8b-4c-70     dynamique
+      192.168.1.255         ff-ff-ff-ff-ff-ff     statique
+      224.0.0.22            01-00-5e-00-00-16     statique
+      255.255.255.255       ff-ff-ff-ff-ff-ff     statique
+"""
+    rows = parse_windows_arp(sample)
+    assert len(rows) == 3
+    assert rows[0]["ip_address"] == "192.168.1.64"
+    assert rows[0]["mac_address"] == "de:d1:b8:45:7f:3a"
+    assert rows[0]["interface"] == "192.168.1.71"
+    assert all(row["source"] == "windows_arp_table" for row in rows)
+
+
+def test_windows_discovery_uses_fixed_arp_command(monkeypatch):
+    import netcontrol_host.discovery as discovery
+    captured = {}
+    class Result:
+        returncode = 0
+        stdout = ("Interface : 192.168.1.71 --- 0xa\\n"
+                  "192.168.1.64 de-d1-b8-45-7f-3a dynamique\\n")
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        captured["kwargs"] = kwargs
+        return Result()
+    monkeypatch.setattr(discovery.sys, "platform", "win32")
+    monkeypatch.setattr(discovery.subprocess, "run", fake_run)
+    rows = discovery.discover_neighbors()
+    assert captured["command"] == ["arp", "-a"]
+    assert captured["kwargs"]["shell"] is False
+    assert rows[0]["ip_address"] == "192.168.1.64"
