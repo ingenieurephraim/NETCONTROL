@@ -1,0 +1,25 @@
+# Deployment template only. A persistent disk is required because V1 currently
+# stores tenant/auth/router/monitoring data in SQLite. Review Render pricing
+# before applying this paid configuration.
+services:
+  - type: web
+    name: netcontrol-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    disk:
+      name: netcontrol-data
+      mountPath: /var/lib/netcontrol
+      sizeGB: 1
+    envVars:
+      - key: NETCONTROL_DATA_DIR
+        value: /var/lib/netcontrol
+      - key: NETCONTROL_AUTH_SECRET
+        sync: false
+      - key: NETCONTROL_ENCRYPTION_KEY
+        sync: false
+      - key: NETCONTROL_BOOTSTRAP_EMAIL
+        sync: false
+      - key: NETCONTROL_BOOTSTRAP_PASSWORD
+        sync: false
