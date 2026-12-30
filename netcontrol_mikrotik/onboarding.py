@@ -120,3 +120,111 @@ def assess_zte_f670l_access(*, gateway: str, admin_http: str = "unknown",
         "checks": checks,
         "next_step": "Obtenir de CanalBox l'accès local/API officiellement autorisé et confirmer le firmware exact. Tester ensuite le connecteur en lecture seule.",
     }
+
+
+
+def assess_canalbox_portal_capabilities(
+    *,
+    model: str = "ZTE ZXHN F670L EU",
+    portal_access_confirmed: bool = False,
+    wifi_24_settings_visible: bool = False,
+    wifi_5_settings_visible: bool = False,
+    dhcp_pool_visible: bool = False,
+    dhcp_static_reservation_visible: bool = False,
+    official_api_documented: bool = False,
+    operator_authorized_api_access: bool = False,
+) -> dict[str, Any]:
+    """Assess only CanalBox portal features explicitly observed by an operator.
+
+    This function does not log in to CanalBox, store account/device identifiers,
+    call undocumented endpoints, or send configuration changes. Portal UI
+    observations are not treated as proof of a public or partner API.
+    """
+    model_name = (model or "").strip()[:100] or "ZTE ZXHN F670L EU"
+    portal_ok = bool(portal_access_confirmed)
+    wifi24 = bool(portal_ok and wifi_24_settings_visible)
+    wifi5 = bool(portal_ok and wifi_5_settings_visible)
+    dhcp_pool = bool(portal_ok and dhcp_pool_visible)
+    reservation = bool(portal_ok and dhcp_static_reservation_visible)
+    api_ready = bool(official_api_documented and operator_authorized_api_access)
+
+    checks = [
+        {
+            "id": "portal_access",
+            "ok": portal_ok,
+            "message": "Accès au portail client confirmé." if portal_ok
+                       else "Accès au portail client non confirmé.",
+        },
+        {
+            "id": "wifi_24",
+            "ok": wifi24,
+            "message": "Réglages Wi-Fi 2,4 GHz visibles dans le portail." if wifi24
+                       else "Réglages Wi-Fi 2,4 GHz non confirmés.",
+        },
+        {
+            "id": "wifi_5",
+            "ok": wifi5,
+            "message": "Réglages Wi-Fi 5 GHz visibles dans le portail." if wifi5
+                       else "Réglages Wi-Fi 5 GHz non confirmés.",
+        },
+        {
+            "id": "dhcp_pool",
+            "ok": dhcp_pool,
+            "message": "Paramètres de plage DHCP visibles dans le portail." if dhcp_pool
+                       else "Paramètres de plage DHCP non confirmés.",
+        },
+        {
+            "id": "dhcp_static_reservation",
+            "ok": reservation,
+            "message": "Formulaire de réservation DHCP IP/MAC visible." if reservation
+                       else "Réservation DHCP fixe non confirmée.",
+        },
+        {
+            "id": "official_api",
+            "ok": api_ready,
+            "message": "API officielle documentée et accès autorisé confirmés." if api_ready
+                       else "API officielle et autorisation d'intégration non confirmées.",
+        },
+    ]
+    return {
+        "provider": "CanalBox",
+        "model": model_name,
+        "assessment_only": True,
+        "portal_ui_observed": {
+            "access_confirmed": portal_ok,
+            "wifi_24_settings": wifi24,
+            "wifi_5_settings": wifi5,
+            "dhcp_pool_settings": dhcp_pool,
+            "dhcp_static_reservation_form": reservation,
+        },
+        "api_integration": {
+            "documented": bool(official_api_documented),
+            "operator_authorized": bool(operator_authorized_api_access),
+            "ready": api_ready,
+        },
+        "capabilities": {
+            "portal_wifi_24_configuration": wifi24,
+            "portal_wifi_5_configuration": wifi5,
+            "portal_dhcp_pool_configuration": dhcp_pool,
+            "portal_dhcp_static_reservation": reservation,
+            "discover_connected_devices": False,
+            "block_device": False,
+            "per_device_bandwidth_limit": False,
+            "hotspot_management": False,
+            "programmatic_portal_control": api_ready,
+        },
+        "network_contacted": False,
+        "portal_login_attempted": False,
+        "credentials_requested": False,
+        "configuration_changed": False,
+        "undocumented_api_used": False,
+        "ready_for_programmatic_integration": api_ready,
+        "checks": checks,
+        "next_step": (
+            "Implémenter un adaptateur uniquement à partir de la documentation API officielle "
+            "et d'un accès explicitement autorisé."
+            if api_ready else
+            "Demander à CanalBox la documentation/API officielle et les conditions d'accès. "
+            "En attendant, conserver ces fonctions comme opérations manuelles du portail."
+        ),
+    }
